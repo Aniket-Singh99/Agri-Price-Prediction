@@ -1,0 +1,112 @@
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* ===== BODY ===== */
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(135deg, #2b6e3c, #86c232);
+}
+
+/* ===== CARD (LOGIN + SIGNUP) ===== */
+.auth-box, #loginPage {
+    width: 350px;
+    padding: 30px;
+    border-radius: 12px;
+
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+
+    text-align: center;
+}
+
+/* ===== HEADING ===== */
+.auth-box h2, #loginPage h2 {
+    margin-bottom: 20px;
+    color: #2b6e3c;
+}
+
+/* ===== INPUT FIELDS ===== */
+.auth-box input,
+#loginPage input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+
+    border-radius: 6px;
+    border: 1px solid #ccc;
+
+    font-size: 14px;
+    color: #333;
+    background: #f9f9f9;
+
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+/* ===== INPUT FOCUS ===== */
+.auth-box input:focus,
+#loginPage input:focus {
+    border-color: #2b6e3c;
+    background: #fff;
+    box-shadow: 0 0 5px rgba(43,110,60,0.3);
+}
+
+/* ===== BUTTON ===== */
+.auth-box button,
+#loginPage button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #2b6e3c;
+    color: white;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* ===== BUTTON HOVER ===== */
+.auth-box button:hover,
+#loginPage button:hover {
+    background: #1e4a2f;
+    transform: scale(1.03);
+}
+
+/* ===== SWITCH TEXT ===== */
+.switch-text {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #555;
+}
+
+/* ===== LINK ===== */
+.switch-text a {
+    color: #2b6e3c;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.switch-text a:hover {
+    text-decoration: underline;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 400px) {
+    .auth-box, #loginPage {
+        width: 90%;
+        padding: 20px;
+    }
+}

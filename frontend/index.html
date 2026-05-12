@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPredict</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<!-- ===================== NAVBAR ===================== -->
+<div class="navbar">
+
+    <h2 id="logoText">AgriPredict</h2>
+
+    <div class="nav-links">
+
+        <a href="index.html" id="navHome">Home</a>
+
+        <a href="#" id="navDashboard">Dashboard</a>
+
+        <a href="pages/login.html" id="navLogin">Login</a>
+
+        <!-- Language Buttons -->
+        <button onclick="changeLanguage('en')">EN</button>
+
+        <button onclick="changeLanguage('hi')">हिंदी</button>
+
+    </div>
+
+</div>
+
+<!-- ===================== SLIDER ===================== -->
+<div class="slider">
+
+    <div class="slides" id="slides">
+
+        <!-- Slide 1 -->
+        <div class="slide">
+
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef">
+
+            <div class="overlay">
+
+                <h2 id="slide1Title">Smart Farming</h2>
+
+                <p id="slide1Desc">
+                    Track crop prices easily
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+
+            <img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399">
+
+            <div class="overlay">
+
+                <h2 id="slide2Title">Predict Prices</h2>
+
+                <p id="slide2Desc">
+                    Make better decisions
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+
+            <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027">
+
+            <div class="overlay">
+
+                <h2 id="slide3Title">Empowering Farmers</h2>
+
+                <p id="slide3Desc">
+                    Data-driven agriculture
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Slider Buttons -->
+    <button class="prev" onclick="prevSlide()">❮</button>
+
+    <button class="next" onclick="nextSlide()">❯</button>
+
+    <!-- Dots -->
+    <div class="dots">
+
+        <span class="dot active" onclick="goToSlide(0)"></span>
+
+        <span class="dot" onclick="goToSlide(1)"></span>
+
+        <span class="dot" onclick="goToSlide(2)"></span>
+
+    </div>
+
+</div>
+
+<!-- ===================== PRICE SECTION ===================== -->
+<div class="price-section">
+
+    <h2 id="priceTitle">Check Crop Price</h2>
+
+    <!-- ===================== LOCATION SECTION ===================== -->
+    <div class="location-section">
+
+        <h3>Select Location</h3>
+
+        <!-- Manual -->
+        <label>
+
+            <input
+                type="radio"
+                name="locationMode"
+                value="manual"
+                checked
+                onchange="toggleLocationMode()"
+            >
+
+            Manual
+
+        </label>
+
+        <!-- Auto -->
+        <label>
+
+            <input
+                type="radio"
+                name="locationMode"
+                value="auto"
+                onchange="toggleLocationMode()"
+            >
+
+            Use My Location
+
+        </label>
+
+        <br><br>
+
+        <!-- City Input -->
+        <input
+            type="text"
+            id="city"
+            placeholder="Enter city (e.g. Delhi)"
+        >
+
+    </div>
+
+    <br>
+
+    <!-- ===================== CROP SELECTION ===================== -->
+    <select id="crop">
+
+        <option disabled selected>
+            Select Crop
+        </option>
+
+        <option value="wheat">
+            Wheat
+        </option>
+
+        <option value="rice">
+            Rice
+        </option>
+
+        <option value="tomato">
+            Tomato
+        </option>
+
+        <option value="potato">
+            Potato
+        </option>
+
+        <option value="onion">
+            Onion
+        </option>
+
+    </select>
+
+    <br><br>
+
+    <!-- ===================== BUTTONS ===================== -->
+    <div>
+
+        <button
+            id="btnGetPrice"
+            onclick="getPrice()"
+        >
+            Get Price
+        </button>
+
+        <button
+            id="btnPredict"
+            onclick="predictPrice()"
+        >
+            Predict Price
+        </button>
+
+    </div>
+
+    <br>
+
+    <!-- ===================== RESULT ===================== -->
+    <p id="result"></p>
+
+    <!-- ===================== GRAPH ===================== -->
+    <canvas
+        id="priceChart"
+        width="400"
+        height="200"
+    >
+    </canvas>
+
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<div class="footer">
+
+    <p id="footerText">
+        © 2026 AgriPredict | Made for Smart Agriculture
+    </p>
+
+</div>
+
+<!-- ===================== CHART JS ===================== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- ===================== YOUR SCRIPTS ===================== -->
+<script src="js/script.js"></script>
+
+<script src="js/auth.js"></script>
+
+</body>
+</html>
