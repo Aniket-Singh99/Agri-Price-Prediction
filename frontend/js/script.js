@@ -6,22 +6,34 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // ===================== SLIDER =====================
     let index = 0;
+
     const slides = document.getElementById("slides");
     const dots = document.querySelectorAll(".dot");
+
     const totalSlides = slides ? slides.children.length : 0;
+
     let interval;
 
     function showSlide(i) {
 
         if (!slides) return;
 
-        if (i >= totalSlides) index = 0;
-        else if (i < 0) index = totalSlides - 1;
-        else index = i;
+        if (i >= totalSlides) {
+            index = 0;
+        }
+        else if (i < 0) {
+            index = totalSlides - 1;
+        }
+        else {
+            index = i;
+        }
 
-        slides.style.transform = `translateX(-${index * 100}%)`;
+        slides.style.transform =
+            `translateX(-${index * 100}%)`;
 
-        dots.forEach(dot => dot.classList.remove("active"));
+        dots.forEach(dot =>
+            dot.classList.remove("active")
+        );
 
         if (dots[index]) {
             dots[index].classList.add("active");
@@ -29,7 +41,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     window.nextSlide = () => showSlide(index + 1);
+
     window.prevSlide = () => showSlide(index - 1);
+
     window.goToSlide = (i) => showSlide(i);
 
     function startSlider() {
@@ -44,8 +58,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (slider) {
 
-        slider.addEventListener("mouseenter", stopSlider);
-        slider.addEventListener("mouseleave", startSlider);
+        slider.addEventListener(
+            "mouseenter",
+            stopSlider
+        );
+
+        slider.addEventListener(
+            "mouseleave",
+            startSlider
+        );
 
         startSlider();
     }
@@ -54,19 +75,27 @@ document.addEventListener("DOMContentLoaded", function () {
     window.toggleLocationMode = function () {
 
         const mode =
-            document.querySelector('input[name="locationMode"]:checked').value;
+            document.querySelector(
+                'input[name="locationMode"]:checked'
+            ).value;
 
-        const cityInput = document.getElementById("city");
+        const cityInput =
+            document.getElementById("city");
 
         if (mode === "auto") {
 
             cityInput.disabled = true;
-            cityInput.placeholder = "Using current location...";
 
-        } else {
+            cityInput.placeholder =
+                "Using current location...";
+
+        }
+        else {
 
             cityInput.disabled = false;
-            cityInput.placeholder = "Enter city (e.g. Delhi)";
+
+            cityInput.placeholder =
+                "Enter city (e.g. Delhi)";
         }
     };
 
@@ -91,38 +120,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // ===================== WEATHER API =====================
-    async function getRainfallByCity(city) {
-
-        const apiKey = "YOUR_API_KEY";
-
-        const res = await fetch(
-            `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}`
-        );
-
-        const data = await res.json();
-
-        return data.rain?.["1h"] || 0;
-    }
-
-    async function getRainfallByCoords(lat, lon) {
-
-        const apiKey = "YOUR_API_KEY";
-
-        const res = await fetch(
-            `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}`
-        );
-
-        const data = await res.json();
-
-        return data.rain?.["1h"] || 0;
-    }
-
     // ===================== GRAPH FUNCTION =====================
     function drawChart(history, crop) {
 
         const ctx =
-            document.getElementById("priceChart").getContext("2d");
+            document.getElementById("priceChart")
+            .getContext("2d");
 
         if (chart) {
             chart.destroy();
@@ -135,8 +138,10 @@ document.addEventListener("DOMContentLoaded", function () {
             data: {
 
                 labels: [
-                    "1", "2", "3", "4", "5", "6",
-                    "7", "8", "9", "10", "11", "12"
+                    "Jan", "Feb", "Mar",
+                    "Apr", "May", "Jun",
+                    "Jul", "Aug", "Sep",
+                    "Oct", "Nov", "Dec"
                 ],
 
                 datasets: [{
@@ -168,29 +173,89 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ===================== CURRENT PRICE =====================
-    window.getPrice = function () {
+    window.getPrice = async function () {
 
-        const cropInput = document.getElementById("crop");
-        const result = document.getElementById("result");
+    const cropInput =
+        document.getElementById("crop");
 
-        if (!cropInput || !result) return;
+    const result =
+        document.getElementById("result");
+
+    const mode =
+        document.querySelector(
+            'input[name="locationMode"]:checked'
+        ).value;
+
+    const cityInput =
+        document.getElementById("city");
+
+    if (!cropInput || !result) return;
+
+    let city = "Delhi";
+
+    try {
 
         result.innerText =
-            "Current price of " +
-            cropInput.value +
-            " is ₹2000";
-    };
+            "Fetching current market price...";
+
+        // ================= LOCATION =================
+
+        if (mode === "auto") {
+
+            city = "Current Location";
+
+        }
+        else {
+
+            city = cityInput.value || "Delhi";
+        }
+
+        // ================= API CALL =================
+
+        const response = await fetch(
+            "http://localhost:4000/price",
+            {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    crop: cropInput.value, // 🔥 SEND STRING
+
+                    city: city
+                })
+            }
+        );
+
+        const res = await response.json();
+
+        // ================= DISPLAY =================
+
+        result.innerText =
+            `Current ${res.crop} price in ${res.city} is ₹${res.current_price}`;
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        result.innerText =
+            "Error fetching current price";
+    }
+};
 
     // ===================== ML PREDICTION =====================
     window.predictPrice = async function () {
 
-        const cropInput = document.getElementById("crop");
-        const result = document.getElementById("result");
+        const cropInput =
+            document.getElementById("crop");
 
-        const mode =
-            document.querySelector('input[name="locationMode"]:checked').value;
-
-        const cityInput = document.getElementById("city");
+        const result =
+            document.getElementById("result");
 
         if (!cropInput || !result) return;
 
@@ -202,37 +267,18 @@ document.addEventListener("DOMContentLoaded", function () {
             onion: 4
         };
 
-        let rainfall = 0;
-
         try {
 
-            result.innerText = "Fetching location...";
-
-            if (mode === "auto") {
-
-                const loc = await getCurrentLocation();
-
-                rainfall =
-                    await getRainfallByCoords(loc.lat, loc.lon);
-
-            } else {
-
-                rainfall =
-                    await getRainfallByCity(cityInput.value);
-            }
-
-            result.innerText = "Predicting...";
+            result.innerText =
+                "Predicting future price...";
 
             const data = {
 
                 crop: cropMap[cropInput.value],
 
-                month: new Date().getMonth() + 1,
-
-                rainfall: rainfall
+                month: new Date().getMonth() + 1
             };
 
-            // 🔥 FLASK API
             const response = await fetch(
                 "http://127.0.0.1:5000/predict",
                 {
@@ -252,14 +298,19 @@ document.addEventListener("DOMContentLoaded", function () {
             result.innerText =
                 `Predicted price of ${cropInput.value} is ₹${res.predicted_price}`;
 
-            // 🔥 REAL DATA GRAPH
-            drawChart(res.history, cropInput.value);
+            // Draw graph
+            drawChart(
+                res.history,
+                cropInput.value
+            );
 
-        } catch (error) {
+        }
+        catch (error) {
 
             console.error(error);
 
-            result.innerText = "Error fetching prediction";
+            result.innerText =
+                "Error fetching prediction";
         }
     };
 
@@ -273,7 +324,8 @@ document.addEventListener("DOMContentLoaded", function () {
             priceTitle: "Check Crop Price",
             getPrice: "Get Price",
             predict: "Predict Price",
-            footer: "© 2026 AgriPredict | Made for Smart Agriculture",
+            footer:
+                "© 2026 AgriPredict | Made for Smart Agriculture",
             slide1: "Smart Farming",
             slide2: "Predict Prices",
             slide3: "Empowering Farmers"
@@ -286,7 +338,8 @@ document.addEventListener("DOMContentLoaded", function () {
             priceTitle: "फसल का मूल्य जांचें",
             getPrice: "मूल्य देखें",
             predict: "मूल्य अनुमान",
-            footer: "© 2026 एग्रीप्रेडिक्ट | स्मार्ट खेती के लिए",
+            footer:
+                "© 2026 एग्रीप्रेडिक्ट | स्मार्ट खेती के लिए",
             slide1: "स्मार्ट खेती",
             slide2: "मूल्य भविष्यवाणी",
             slide3: "किसानों को सशक्त बनाना"

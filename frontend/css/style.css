@@ -51,14 +51,15 @@ body {
 }
 
 /* OVERLAY */
-.overlay {
+/* overlay {
     position: absolute;
     top: 30%;
     left: 10%;
     color: white;
-    background: rgba(0,0,0,0.4);
+    
+    background: rgba(57, 49, 49, 0.4);
     padding: 20px;
-}
+} */
 
 /* ARROWS */
 .prev, .next {

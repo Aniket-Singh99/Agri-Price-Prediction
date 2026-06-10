@@ -4,73 +4,81 @@ import pandas as pd
 import joblib
 
 app = Flask(__name__)
-
-# Enable CORS
 CORS(app)
 
-# ===================== LOAD MODEL =====================
+# ================= LOAD MODEL =================
 model = joblib.load("model.pkl")
 
-# ===================== LOAD DATASET =====================
+# ================= LOAD DATASET =================
 df = pd.read_csv("prices.csv")
 
-# ===================== HOME ROUTE =====================
+# ================= HOME ROUTE =================
 @app.route("/")
 def home():
-    return "AgriPredict Flask API Running ✅"
+    return "AgriPredict Flask API Running"
 
-# ===================== PREDICTION ROUTE =====================
+# ================= CURRENT PRICE API =================
+@app.route("/current-price", methods=["POST"])
+def current_price():
+
+    data = request.json
+
+    crop_map_reverse = {
+        0: "wheat",
+        1: "rice",
+        2: "tomato",
+        3: "potato",
+        4: "onion"
+    }
+
+    crop_name = crop_map_reverse.get(data["crop"])
+
+    city = data.get("city", "Delhi")
+
+    # 🔥 Temporary live prices
+    live_prices = {
+        "wheat": 2450,
+        "rice": 3200,
+        "tomato": 1800,
+        "potato": 1400,
+        "onion": 2100
+    }
+
+    return jsonify({
+        "crop": crop_name,
+        "city": city,
+        "current_price": live_prices[crop_name]
+    })
+
+# ================= PREDICT PRICE API =================
 @app.route("/predict", methods=["POST"])
 def predict():
 
-    try:
+    data = request.json
 
-        # Get JSON data
-        data = request.get_json()
+    crop = data["crop"]
+    month = data["month"]
 
-        crop = data["crop"]
-        month = data["month"]
+    prediction = model.predict([[crop, month]])
 
-        # ===================== PREDICT =====================
-        prediction = model.predict([[crop, month]])
+    predicted_price = round(float(prediction[0]), 2)
 
-        predicted_price = round(float(prediction[0]), 2)
+    # Get crop history from dataset
+    history_df = df[df["crop_encoded"] == crop]
 
-        # ===================== HISTORICAL DATA =====================
-        history = (
-            df[df["crop_encoded"] == crop]
-            .sort_values("month")
-            ["price"]
-            .head(12)
-            .tolist()
-        )
+    monthly_avg = (
+        history_df.groupby("month")["price"]
+        .mean()
+        .reindex(range(1, 13), fill_value=0)
+    )
 
-        # If less than 12 values exist
-        if len(history) < 12:
+    history = monthly_avg.tolist()
 
-            last_price = predicted_price
+    return jsonify({
+        "predicted_price": predicted_price,
+        "history": history
+    })
 
-            while len(history) < 12:
-                history.append(last_price)
-
-        # ===================== RESPONSE =====================
-        return jsonify({
-
-            "predicted_price": predicted_price,
-
-            "history": history
-
-        })
-
-    except Exception as e:
-
-        return jsonify({
-
-            "error": str(e)
-
-        })
-
-# ===================== RUN APP =====================
+# ================= RUN SERVER =================
 if __name__ == "__main__":
-
     app.run(debug=True)
